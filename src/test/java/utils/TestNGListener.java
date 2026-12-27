@@ -27,11 +27,13 @@ public class TestNGListener extends BaseClass implements ITestListener{
 		reporter.config().setReportName("District Automation Execution Report");
 		reporter.config().setDocumentTitle("District.in Report");
 		
+		reporter.config().setOfflineMode(true);//readable without an internet connection
+		
 		extent = new ExtentReports();
 		extent.attachReporter(reporter);
 		
 		extent.setSystemInfo("QA Name", "Parth");
-		extent.setSystemInfo("Enviroment", ConfigReader.get("env"));
+		extent.setSystemInfo("Site", ConfigReader.get("site"));
 	}
 	@Override
 	public void onTestStart(ITestResult result) {
@@ -42,16 +44,23 @@ public class TestNGListener extends BaseClass implements ITestListener{
 	@Override
 	public void onTestSuccess(ITestResult result) {
 		extentTest.get().log(Status.PASS, "Test case passed successfully");
+		attachScreenshot(result, "Last page");
 		
 	}
 	@Override
 	public void onTestFailure(ITestResult result) {
 		extentTest.get().fail(result.getThrowable());
-		String path = ScreenshotUtils.capture(driver, result.getName());
-		extentTest.get().addScreenCaptureFromPath(path, "Failed test screenshot");
+		attachScreenshot(result, "Failed test screenshot");
 		LoggerUtils.fail("Screenshot captured for failed test case: " + result.getName());
 		
 	}
+	private static void attachScreenshot(ITestResult result, String title) {
+		if(driver != null && ScreenshotUtils.capture(driver, result.getName()) != null) {
+			//relative to the report, so the project folder can be moved
+			extentTest.get().addScreenCaptureFromPath("../screenshots/" + result.getName() + ".png", title);
+		}
+	}
+	
 	@Override
 	public void onTestSkipped(ITestResult result) {
 		extentTest.get().log(Status.SKIP, "Test case skipped");
