@@ -17,7 +17,8 @@ public class ConfigReader {
 	}
 	
 	public static String get(String key) {
-		return prop.getProperty(key);
+		//a value given on the command line (-Dkey=value) wins over the file
+		return System.getProperty(key, prop.getProperty(key));
 	}
 	
 }

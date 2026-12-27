@@ -4,27 +4,30 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import base.BaseClass;
 import utils.LoggerUtils;
 
 public class SearchPage extends BaseClass{
+	
 	WebDriver driver;
 	
-	
-	//page specific By locators
-//	By edtSearch = By.xpath("(//input[contains(@class,'placeholder')])[2]");
-//	By lnkMovies = By.xpath("//span[text()='Movies']");
-//	By lnkSearchResult = By.xpath("//h5[@class='dds-tracking-tight dds-text-lg dds-font-semibold dds-overflow-hidden dds-whitespace-normal dds-line-clamp-2 dds-text-primary dds-leading-normal dds-my-0']");
-	
 	//page specific WebElement locators
-	@FindBy(xpath = "(//input[contains(@class,'placeholder')])[2]")
+	
+	@FindBy(css = "button[aria-haspopup='listbox']")
+	WebElement btnFilter;
+	
+	@FindBy(xpath = "//*[@aria-label='Select tab']//*[@role='option'][contains(normalize-space(),'Movies')]")
+	WebElement optMovies;
+	
+	@FindBy(css = "input[placeholder*='Search for events']")
 	WebElement edtSearch;
 	
-	@FindBy(xpath = "//span[text()='Movies']")
-	WebElement lnkMovies;
+	@FindBy(css = "#search-results-panel a[title][href*='/movies/']")
+	WebElement lnkFirstMovie;
 	
-	@FindBy(xpath = "//h5[@class='dds-tracking-tight dds-text-lg dds-font-semibold dds-overflow-hidden dds-whitespace-normal dds-line-clamp-2 dds-text-primary dds-leading-normal dds-my-0']")
+	@FindBy(css = "#search-results-panel a[data-search-nav-item] h5")
 	WebElement lnkSearchResult;
 	
 	public SearchPage(WebDriver driver) {
@@ -33,24 +36,29 @@ public class SearchPage extends BaseClass{
 	}
 	
 	//page specific methods
+	
 	public void clickMovies() {
-//		driver.findElement(lnkMovies).click();
-//		lnkMovies.click();
-		elementClick(lnkMovies);
-		LoggerUtils.info("Clicked on Movies link");
+		elementClick(btnFilter);
+		elementClick(optMovies);
+		waitFor(ExpectedConditions.textToBePresentInElement(btnFilter, "Movies"));
+		LoggerUtils.info("Clicked on Movies filter");
+	}
+	
+	public String getFirstMovie() {
+		String title = lnkFirstMovie.getDomAttribute("title").trim();
+		LoggerUtils.info("First movie on the list is " + title);
+		return title;
 	}
 	
 	public void enterTextToSearch(String text) {
-//		driver.findElement(edtSearch).sendKeys(text);
-//		edtSearch.sendKeys(text);
 		enterText(edtSearch,text);
 		LoggerUtils.info("Entered " + text + " in the search editbox");
 	}
 	
 	public String getSearchResult() {
-//		return driver.findElement(lnkSearchResult).getText();
-		String text = lnkSearchResult.getText();
+		String text = lnkSearchResult.getText().trim();
 		LoggerUtils.info("Extracted Search Result text as " + text);
 		return text;
 	}
+	
 }
